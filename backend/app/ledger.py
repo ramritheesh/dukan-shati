@@ -38,14 +38,51 @@ def format_inr(paise: int) -> str:
     return f"₹{rupees:,.2f}"
 
 
+# Bidirectional Cross-Script Name Aliases for Kirana Shop Customers (Telugu Unicode <-> Romanized / English)
+COMMON_NAME_ALIASES: dict[str, str] = {
+    "రమేష్": "ramesh",
+    "సురేష్": "suresh",
+    "కిరణ్": "kiran",
+    "వెంకట్": "venkat",
+    "రాము": "ramu",
+    "రాజు": "raju",
+    "అనిల్": "anil",
+    "నరేష్": "naresh",
+    "కృష్ణ": "krishna",
+    "మహేష్": "mahesh",
+}
+
+REVERSE_NAME_ALIASES: dict[str, str] = {v: k for k, v in COMMON_NAME_ALIASES.items()}
+
+
+def get_customer_name_variants(customer_name: str) -> list[str]:
+    """
+    Returns normalized name variants for deterministic cross-script matching.
+    Supports bidirectional mapping: Telugu Unicode <-> Romanized/English.
+    Only registered exact aliases are matched; unknown names return [norm_name]
+    to strictly prevent unintended fuzzy collisions.
+    """
+    raw = customer_name.strip()
+    norm = raw.lower()
+    variants = [norm]
+    if norm in COMMON_NAME_ALIASES:
+        variants.append(COMMON_NAME_ALIASES[norm])
+    if norm in REVERSE_NAME_ALIASES:
+        variants.append(REVERSE_NAME_ALIASES[norm])
+    return variants
+
+
 def get_or_create_customer(db: Session, customer_name: str) -> Customer:
     """
-    Finds existing customer by normalized name or creates a new one.
+    Finds existing customer by normalized name (including bidirectional
+    cross-script aliases) or creates a new one. Preserves the existing
+    customer's display name and ID.
     """
     raw_name = customer_name.strip()
     norm_name = raw_name.lower()
-    
-    customer = db.query(Customer).filter(Customer.normalized_name == norm_name).first()
+    search_names = get_customer_name_variants(raw_name)
+
+    customer = db.query(Customer).filter(Customer.normalized_name.in_(search_names)).first()
     if not customer:
         customer = Customer(
             name=raw_name.title() if raw_name.isascii() else raw_name,

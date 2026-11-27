@@ -6,7 +6,13 @@ from app.database import get_db
 from app.models import Customer, Transaction, PaymentRecord
 from app.schemas import ParseRequest, ParseResponse, VoiceQueryRequest, VoiceQueryResponse
 from app.parser import parse_kirana_transaction
-from app.ledger import calculate_customer_balance, format_inr
+from app.ledger import (
+    calculate_customer_balance,
+    format_inr,
+    COMMON_NAME_ALIASES,
+    REVERSE_NAME_ALIASES,
+    get_customer_name_variants,
+)
 
 router = APIRouter(prefix="/api/voice", tags=["Voice Parser & Queries"])
 
@@ -86,20 +92,8 @@ def parse_voice_transcript(req: ParseRequest):
     return ParseResponse(**result)
 
 
-COMMON_NAME_ALIASES = {
-    "రమేష్": "ramesh",
-    "సురేష్": "suresh",
-    "కిరణ్": "kiran",
-    "వెంకట్": "venkat",
-    "రాము": "ramu",
-    "రాజు": "raju",
-    "అనిల్": "anil",
-    "నరేష్": "naresh",
-    "కృష్ణ": "krishna",
-    "మహేష్": "mahesh",
-}
-# Reverse lookup
-REVERSE_ALIASES = {v: k for k, v in COMMON_NAME_ALIASES.items()}
+# Backward compatibility alias
+REVERSE_ALIASES = REVERSE_NAME_ALIASES
 
 
 @router.post("/query", response_model=VoiceQueryResponse)
@@ -125,15 +119,8 @@ def voice_balance_query(req: VoiceQueryRequest, db: Session = Depends(get_db)):
             spoken_response_en="Could not detect customer name. Please specify customer name clearly.",
         )
 
-    norm_name = customer_name.lower()
-    
-    # Generate potential name variants (cross-script Telugu <-> English matching)
-    search_names = [norm_name]
-    if norm_name in COMMON_NAME_ALIASES:
-        search_names.append(COMMON_NAME_ALIASES[norm_name])
-    if norm_name in REVERSE_ALIASES:
-        search_names.append(REVERSE_ALIASES[norm_name])
-
+    # Use centralized cross-script name variants (Telugu <-> English)
+    search_names = get_customer_name_variants(customer_name)
     customer = db.query(Customer).filter(Customer.normalized_name.in_(search_names)).first()
 
     if not customer:
