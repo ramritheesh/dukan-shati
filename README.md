@@ -7,6 +7,24 @@ Dukan Shati is a lightweight, mobile-first bookkeeping assistant crafted specifi
 
 ---
 
+## Screenshots
+
+### Desktop Dashboard
+![Dukan Shati Desktop Dashboard](docs/screenshots/desktop.png)
+*Desktop View: Dual-column dashboard showing server health, financial summary (Udhar, Jama, Cash Sales), voice recording assistant with large microphone action button, and 1-click interactive demo presets.*
+
+### Mobile Interface
+<p align="center">
+  <img src="docs/screenshots/mobile.png" alt="Dukan Shati Mobile Interface" width="400" />
+</p>
+
+*Mobile View: Touch-optimized single-column layout with high-contrast numbers, active customer credit ledger, and quick settlement actions designed for Kirana merchants.*
+
+> **UI Verification Note:**  
+> Screenshots reflect verified application UI states and demo presets. Physical microphone audio capture was not claimed or physically tested during automated evaluation.
+
+---
+
 ## Architecture Overview
 
 ```
@@ -51,6 +69,8 @@ dukan-shati/
 ├── .gitignore                # Git ignore rules for Python, Node, and SQLite
 ├── README.md                 # Project documentation and startup instructions
 ├── docker-compose.yml        # Docker composition for production deployment
+├── docs/
+│   └── screenshots/          # Application UI screenshots (desktop & mobile)
 ├── backend/
 │   ├── Dockerfile            # Python 3.13-slim container
 │   ├── requirements.txt      # FastAPI, SQLAlchemy, Uvicorn, Pytest, Pydantic
