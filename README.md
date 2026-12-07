@@ -1,10 +1,6 @@
 # దుకాణ్ సాథీ (Dukan Shati)
 
 <p align="center">
-  <img src="docs/demo/assets/dukan-shati-youtube-thumbnail.png" alt="Dukan Shati — Your Shop's Voice-First Assistant" width="100%" />
-</p>
-
-<p align="center">
   <strong>Voice-First AI Bookkeeping Assistant for Indian Kirana Stores</strong><br />
   <em>Bilingual Voice Capture • Mandatory 2-Step Financial Safety • Pure Integer-Paise Accounting</em>
 </p>
@@ -17,7 +13,7 @@
   <img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 18" />
   <img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
-  <img src="https://img.shields.io/badge/Tests-41%20Passed-10B981?style=for-the-badge" alt="41 Passed Tests" />
+  <img src="https://img.shields.io/badge/Tests-46%20Backend%20%2B%203%20Frontend%20Passed-10B981?style=for-the-badge" alt="46 Backend and 3 Frontend Tests Passed" />
 </p>
 
 ---
@@ -138,7 +134,7 @@ npm install
 # Start Vite development server
 npm run dev
 ```
-- Development UI: [`http://localhost:5173`](http://localhost:5173) (Vite proxies `/api` calls to `http://localhost:8000`).
+- Development UI: [`http://localhost:3000`](http://localhost:3000) (Vite proxies `/api` calls to `http://127.0.0.1:8000`).
 
 ---
 
@@ -212,19 +208,20 @@ The test suite validates parsing accuracy, arithmetic integrity, ledger calculat
 cd backend
 pytest -v
 ```
-**Results: 41 passed in 1.11s**
+**Results: 46 passed**
+- `test_cors.py`: Environment-based CORS origin parsing, production validation, and middleware behavior.
 - `test_cross_script_identity.py`: Telugu Unicode and Romanized name alias resolution.
 - `test_health.py`: Endpoint availability and database connectivity.
 - `test_ledger.py`: Integer-paise calculations, balance updates, and partial payment handling.
 - `test_ledger_workflow.py`: End-to-end transactional workflows and idempotency.
 - `test_parser.py`: Intent recognition across Telugu, Telugish, and Indian English sentences.
 
-### Frontend Test Suite (Vitest)
+### Frontend Test Suite (`node --import tsx`)
 ```bash
 cd frontend
 npm test
 ```
-**Results: 3 test suites passed**
+**Results: 3 test scripts passed**
 - Currency and date formatting utilities.
 - Speech recognition fallback handlers.
 - Confirmation card workflow and manual edit verification.
@@ -340,22 +337,21 @@ dukan-shati/
 │   │   ├── schemas.py         # Pydantic v2 validation models
 │   │   ├── parser.py          # Deterministic regex & phonetic parsing engine
 │   │   └── ledger.py          # Integer-paise calculations & alias resolution
-│   ├── tests/                 # 41 Pytest unit & integration tests
-│   ├── Dockerfile             # Multi-stage Python backend container
+│   ├── tests/                 # 46 Pytest unit & integration tests
+│   ├── Dockerfile             # Python backend container
 │   └── requirements.txt
 ├── frontend/
-│   ├── src/                   # React components, hooks, voice capture, and types
-│   ├── tests/                 # Vitest frontend unit tests
+│   ├── src/                   # React components, services, types, and *.test.ts suites
 │   ├── nginx.conf             # Nginx reverse proxy configuration (port 3000)
 │   ├── Dockerfile             # Multi-stage frontend container build
 │   └── package.json
-├── docs/                      # Screenshots, demo assets, and pitch deck
+├── docs/screenshots/          # Desktop and mobile application screenshots
 ├── docker-compose.yml         # Container orchestration configuration
 └── README.md
 ```
 
 ### Roadmap & Planned Validation
-- **Current Verified Status:** Web application, Telugu/English voice capture, local regex parsing, two-step confirmation card, partial payments, integer-paise accounting, and 41 passing tests.
+- **Current Verified Status:** Web application, Telugu/English voice capture, local regex parsing, two-step confirmation card, partial payments, integer-paise accounting, 46 backend pytest tests, and 3 frontend test scripts passing.
 - **Proposed 30-Store Pilot (Planned — Has Not Started):** A structured 4-week field usability trial across 30 kirana stores in Hyderabad and Vijayawada is proposed to evaluate real-world counter adoption. No field data has been collected yet.
 - **Future Enhancements:** On-device acoustic transcription models (e.g. Sherpa-ONNX) for offline operation; multi-terminal counter sync; optional WhatsApp statement dispatch.
 
